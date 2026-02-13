@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Федеральный Розыск — База данных разыскиваемых лиц</title>
+<meta name="description" content="Официальная база данных разыскиваемых лиц. Помогите правоохранительным органам в поиске преступников. Подайте информацию анонимно.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Source+Sans+3:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg-primary: #0a0c10;
+  --bg-secondary: #111520;
+  --bg-card: #151a28;
+  --bg-card-hover: #1a2035;
+  --border: #1e2740;
+  --border-accent: #2a3555;
+  --text-primary: #e8eaf0;
+  --text-secondary: #8a92a8;
+  --text-muted: #555d75;
+  --accent-red: #c62828;
+  --accent-red-light: #e53935;
+  --accent-red-dark: #8e0000;
+  --accent-gold: #c49b2a;
+  --accent-blue: #1565c0;
+  --accent-blue-light: #1e88e5;
+  --danger: #ff1744;
+  --warning: #ff9100;
+  --success: #00c853;
+  --font-heading: 'Oswald', sans-serif;
+  --font-body: 'Source Sans 3', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Utility */
+.container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+
+/* ===== TOP BAR ===== */
+.top-bar {
+  background: linear-gradient(90deg, var(--accent-red-dark), var(--accent-red), var(--accent-red-dark));
+  padding: 6px 0;
+  text-align: center;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.9);
+  position: relative;
+  overflow: hidden;
+}
+.top-bar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent, transparent 20px, rgba(0,0,0,0.05) 20px, rgba(0,0,0,0.05) 40px);
+}
+
+/* ===== HEADER ===== */
+.header {
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+  padding: 20px 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(12px);
+}
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.logo-group {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.logo-emblem {
+  width: 52px;
+  height: 52px;
+  background: linear-gradient(135deg, var(--accent-red), var(--accent-red-dark));
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 700;
+  font-family: var(--font-heading);
+  color: white;
+  box-shadow: 0 0 0 3px var(--bg-secondary), 0 0 0 5px var(--accent-red);
+  flex-shrink: 0;
+  position: relative;
+}
+.logo-emblem::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 1px solid rgba(196,155,42,0.4);
+}
+.logo-text h1 {
+  font-family: var(--font-heading);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  line-height: 1.1;
+  color: var(--text-primary);
+}
+.logo-text span {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.nav-links {
+  display: flex;
+  gap: 8px;
+  list-style: none;
+}
+.nav-links a {
+  font-family: var(--font-heading);
+  font-size: 13px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  text-decoration: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  transition: all 0.2s;
+}
+.nav-links a:hover {
+  color: var(--text-primary);
+  background: rgba(255,255,255,0.05);
+}
+.nav-links a.active {
+  color: var(--accent-red-light);
+  background: rgba(198,40,40,0.1);
+}
+
+.hotline-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--accent-red);
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  font-family: var(--font-heading);
+  font-size: 13px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+.hotline-btn:hover {
+  background: var(--accent-red-light);
+  box-shadow: 0 4px 20px rgba(198,40,40,0.4);
+}
+
+/* ===== HERO ===== */
+.hero {
+  position: relative;
+  padding: 80px 0 60px;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: 
+    radial-gradient(ellipse at 20% 50%, rgba(198,40,40,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 50%, rgba(21,101,192,0.06) 0%, transparent 60%);
+}
+.hero-content {
+  position: relative;
+  text-align: center;
+  max-width: 800px;
+  margin: 0 auto;
+}
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(198,40,40,0.15);
+  border: 1px solid rgba(198,40,40,0.3);
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent-red-light);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 24px;
+}
+.hero-badge .dot {
+  width: 6px;
+  height: 6px;
+  background: var(--danger);
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+.hero h2 {
+  font-family: var(--font-heading);
+  font-size: 48px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  line-height: 1.15;
+  margin-bottom: 16px;
+}
+.hero h2 .highlight {
+  color: var(--accent-red-light);
+}
+.hero p {
+  font-size: 18px;
+  color: var(--text-secondary);
+  max-width: 600px;
+  margin: 0 auto 40px;
+  line-height: 1.7;
+}
+
+/* Search */
+.search-box {
+  max-width: 680px;
+  margin: 0 auto;
+  position: relative;
+}
+.search-box input {
+  width: 100%;
+  padding: 16px 24px 16px 52px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 16px;
+  outline: none;
+  transition: all 0.3s;
+}
+.search-box input::placeholder { color: var(--text-muted); }
+.search-box input:focus {
+  border-color: var(--accent-red);
+  box-shadow: 0 0 0 3px rgba(198,40,40,0.15);
+}
+.search-icon {
+  position: absolute;
+  left: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  font-size: 18px;
+}
+.search-filters {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+.filter-tag {
+  padding: 6px 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: var(--font-body);
+}
+.filter-tag:hover, .filter-tag.active {
+  border-color: var(--accent-red);
+  color: var(--accent-red-light);
+  background: rgba(198,40,40,0.08);
+}
+
+/* ===== STATS ===== */
+.stats-bar {
+  padding: 32px 0;
+  border-bottom: 1px solid var(--border);
+}
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+}
+.stat-item {
+  text-align: center;
+  padding: 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+}
+.stat-item::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+}
+.stat-item:nth-child(1)::before { background: var(--danger); }
+.stat-item:nth-child(2)::before { background: var(--warning); }
+.stat-item:nth-child(3)::before { background: var(--accent-blue-light); }
+.stat-item:nth-child(4)::before { background: var(--success); }
+
+.stat-number {
+  font-family: var(--font-heading);
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.stat-item:nth-child(1) .stat-number { color: var(--danger); }
+.stat-item:nth-child(2) .stat-number { color: var(--warning); }
+.stat-item:nth-child(3) .stat-number { color: var(--accent-blue-light); }
+.stat-item:nth-child(4) .stat-number { color: var(--success); }
+
+.stat-label {
+  font-size: 12px;
+  font-family: var(--font-mono);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* ===== WANTED SECTION ===== */
+.wanted-section {
+  padding: 60px 0;
+}
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 32px;
+}
+.section-title {
+  font-family: var(--font-heading);
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.section-title .line {
+  width: 40px;
+  height: 3px;
+  background: var(--accent-red);
+}
+.view-all {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--accent-red-light);
+  text-decoration: none;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: gap 0.2s;
+}
+.view-all:hover { gap: 10px; }
+
+/* Cards Grid */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+.person-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  transition: all 0.3s;
+  cursor: pointer;
+  position: relative;
+}
+.person-card:hover {
+  border-color: var(--border-accent);
+  background: var(--bg-card-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+.card-status {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+.card-status.danger {
+  background: rgba(255,23,68,0.2);
+  color: var(--danger);
+  border: 1px solid rgba(255,23,68,0.3);
+}
+.card-status.warning {
+  background: rgba(255,145,0,0.2);
+  color: var(--warning);
+  border: 1px solid rgba(255,145,0,0.3);
+}
+.card-status.search {
+  background: rgba(30,136,229,0.2);
+  color: var(--accent-blue-light);
+  border: 1px solid rgba(30,136,229,0.3);
+}
+
+.card-photo {
+  width: 100%;
+  aspect-ratio: 3/3.5;
+  background: var(--bg-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+.card-photo .silhouette {
+  width: 100%;
+  height: 100%;
+  background: 
+    radial-gradient(ellipse at 50% 30%, #1e2740 0%, #1e2740 18%, transparent 18%),
+    radial-gradient(ellipse at 50% 70%, #1e2740 0%, #1e2740 28%, transparent 28%);
+  opacity: 0.4;
+}
+.card-photo .photo-label {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  background: rgba(10,12,16,0.8);
+  padding: 3px 10px;
+  border-radius: 3px;
+}
+.card-id {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  background: rgba(10,12,16,0.85);
+  padding: 3px 8px;
+  border-radius: 3px;
+  z-index: 2;
+}
+
+.card-info {
+  padding: 16px;
+}
+.card-name {
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  line-height: 1.3;
+}
+.card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.card-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.card-meta-label {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  min-width: 70px;
+}
+.card-meta-value {
+  color: var(--text-secondary);
+}
+.card-crime {
+  padding: 8px 12px;
+  background: rgba(198,40,40,0.08);
+  border-left: 2px solid var(--accent-red);
+  border-radius: 0 4px 4px 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+.card-footer {
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.card-date {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.card-btn {
+  font-family: var(--font-heading);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--accent-red-light);
+  background: none;
+  border: 1px solid rgba(198,40,40,0.3);
+  padding: 5px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.card-btn:hover {
+  background: rgba(198,40,40,0.15);
+  border-color: var(--accent-red);
+}
+
+/* ===== TIP SECTION ===== */
+.tip-section {
+  padding: 60px 0;
+  border-top: 1px solid var(--border);
+}
+.tip-box {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 48px;
+  position: relative;
+  overflow: hidden;
+}
+.tip-box::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent-red), var(--accent-gold), var(--accent-red));
+}
+.tip-info h3 {
+  font-family: var(--font-heading);
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  line-height: 1.2;
+}
+.tip-info p {
+  color: var(--text-secondary);
+  font-size: 15px;
+  line-height: 1.7;
+  margin-bottom: 24px;
+}
+.guarantee-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  background: rgba(0,200,83,0.06);
+  border: 1px solid rgba(0,200,83,0.15);
+  border-radius: 8px;
+}
+.guarantee-icon {
+  width: 36px;
+  height: 36px;
+  background: rgba(0,200,83,0.15);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.guarantee-text {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.guarantee-text strong {
+  color: var(--success);
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 14px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.tip-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.form-group label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.form-group input, .form-group textarea, .form-group select {
+  padding: 12px 16px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+  border-color: var(--accent-red);
+}
+.form-group textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+.form-group select {
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23555d75' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+}
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.submit-btn {
+  padding: 14px 24px;
+  background: var(--accent-red);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-family: var(--font-heading);
+  font-size: 14px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 8px;
+}
+.submit-btn:hover {
+  background: var(--accent-red-light);
+  box-shadow: 0 4px 20px rgba(198,40,40,0.4);
+}
+
+/* ===== INFO SECTIONS ===== */
+.info-section {
+  padding: 60px 0;
+  border-top: 1px solid var(--border);
+}
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+.info-card {
+  padding: 28px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  transition: all 0.3s;
+}
+.info-card:hover {
+  border-color: var(--border-accent);
+}
+.info-icon {
+  width: 48px;
+  height: 48px;
+  background: rgba(198,40,40,0.1);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  margin-bottom: 16px;
+}
+.info-card h4 {
+  font-family: var(--font-heading);
+  font-size: 16px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.info-card p {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* ===== FOOTER ===== */
+.footer {
+  padding: 40px 0;
+  border-top: 1px solid var(--border);
+  background: var(--bg-secondary);
+}
+.footer-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.footer-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.footer-logo {
+  font-family: var(--font-heading);
+  font-size: 16px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.footer-copy {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+.footer-links {
+  display: flex;
+  gap: 24px;
+}
+.footer-links a {
+  font-size: 13px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.footer-links a:hover { color: var(--text-primary); }
+.footer-emergency {
+  text-align: right;
+}
+.footer-phone {
+  font-family: var(--font-heading);
+  font-size: 24px;
+  color: var(--accent-red-light);
+  letter-spacing: 1px;
+}
+.footer-phone-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.person-card { animation: fadeInUp 0.5s ease both; }
+.person-card:nth-child(1) { animation-delay: 0.05s; }
+.person-card:nth-child(2) { animation-delay: 0.1s; }
+.person-card:nth-child(3) { animation-delay: 0.15s; }
+.person-card:nth-child(4) { animation-delay: 0.2s; }
+.person-card:nth-child(5) { animation-delay: 0.25s; }
+.person-card:nth-child(6) { animation-delay: 0.3s; }
+.person-card:nth-child(7) { animation-delay: 0.35s; }
+.person-card:nth-child(8) { animation-delay: 0.4s; }
+
+.stat-item { animation: fadeInUp 0.5s ease both; }
+.stat-item:nth-child(1) { animation-delay: 0.1s; }
+.stat-item:nth-child(2) { animation-delay: 0.15s; }
+.stat-item:nth-child(3) { animation-delay: 0.2s; }
+.stat-item:nth-child(4) { animation-delay: 0.25s; }
+
+/* ===== MOBILE NAV ===== */
+.mobile-menu-btn {
+  display: none;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 12px;
+  cursor: pointer;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+}
+.mobile-menu-btn span {
+  display: block;
+  width: 20px;
+  height: 2px;
+  background: var(--text-secondary);
+  border-radius: 2px;
+  transition: all 0.3s;
+}
+.mobile-menu-btn.active span:nth-child(1) { transform: rotate(45deg) translate(4px, 4px); }
+.mobile-menu-btn.active span:nth-child(2) { opacity: 0; }
+.mobile-menu-btn.active span:nth-child(3) { transform: rotate(-45deg) translate(4px, -4px); }
+
+.mobile-nav {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(10,12,16,0.97);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+.mobile-nav.open { opacity: 1; visibility: visible; }
+.mobile-nav a {
+  font-family: var(--font-heading);
+  font-size: 22px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  text-decoration: none;
+  padding: 14px 32px;
+  border-radius: 8px;
+  transition: all 0.2s;
+  transform: translateY(10px);
+  opacity: 0;
+}
+.mobile-nav.open a {
+  transform: translateY(0);
+  opacity: 1;
+}
+.mobile-nav.open a:nth-child(2) { transition-delay: 0.05s; }
+.mobile-nav.open a:nth-child(3) { transition-delay: 0.1s; }
+.mobile-nav.open a:nth-child(4) { transition-delay: 0.15s; }
+.mobile-nav.open a:nth-child(5) { transition-delay: 0.2s; }
+.mobile-nav.open a:nth-child(6) { transition-delay: 0.25s; }
+.mobile-nav a:hover, .mobile-nav a.active {
+  color: var(--accent-red-light);
+  background: rgba(198,40,40,0.1);
+}
+.mobile-nav-close {
+  position: absolute;
+  top: 20px; right: 20px;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.mobile-nav-close:hover {
+  border-color: var(--accent-red);
+  color: var(--accent-red-light);
+}
+body.nav-open { overflow: hidden; }
+
+/* ===== RESPONSIVE — 1280px ===== */
+@media (max-width: 1280px) {
+  .container { padding: 0 20px; }
+  .cards-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+}
+
+/* ===== RESPONSIVE — 1024px (Tablets landscape) ===== */
+@media (max-width: 1024px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .tip-box { grid-template-columns: 1fr; gap: 32px; padding: 36px; }
+  .info-grid { grid-template-columns: 1fr 1fr; gap: 16px; }
+  .hero h2 { font-size: 40px; }
+  .hero { padding: 60px 0 48px; }
+  .nav-links a { padding: 8px 10px; font-size: 12px; }
+  .cards-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+}
+
+/* ===== RESPONSIVE — 768px (Tablets portrait) ===== */
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .hotline-btn { display: none; }
+  .mobile-menu-btn { display: flex; }
+  
+  .header { padding: 14px 0; }
+  .header-inner { gap: 12px; }
+  .logo-emblem { width: 42px; height: 42px; font-size: 18px; }
+  .logo-text h1 { font-size: 20px; letter-spacing: 1px; }
+  .logo-text span { font-size: 9px; }
+  
+  .hero { padding: 48px 0 36px; }
+  .hero h2 { font-size: 32px; letter-spacing: 2px; }
+  .hero p { font-size: 16px; margin-bottom: 28px; }
+  .hero-badge { font-size: 10px; padding: 5px 12px; }
+  .search-box input { padding: 14px 20px 14px 46px; font-size: 15px; }
+  .search-filters { gap: 8px; }
+  .filter-tag { padding: 5px 12px; font-size: 12px; }
+  
+  .stats-bar { padding: 24px 0; }
+  .stats-grid { gap: 12px; }
+  .stat-number { font-size: 28px; }
+  .stat-item { padding: 16px; }
+  
+  .wanted-section { padding: 40px 0; }
+  .section-title { font-size: 22px; }
+  .cards-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .card-photo { aspect-ratio: 3/3; }
+  .card-name { font-size: 15px; }
+  .card-meta-row { font-size: 12px; }
+  .card-crime { font-size: 12px; padding: 6px 10px; }
+  .card-footer { padding: 10px 12px; }
+  .card-btn { font-size: 10px; padding: 4px 10px; }
+  .card-id { font-size: 8px; }
+  .card-status { font-size: 8px; padding: 2px 8px; }
+  
+  .tip-section { padding: 40px 0; }
+  .tip-box { padding: 28px; gap: 28px; }
+  .tip-info h3 { font-size: 26px; }
+  .tip-info p { font-size: 14px; }
+  .form-row { grid-template-columns: 1fr 1fr; }
+  
+  .info-section { padding: 40px 0; }
+  .info-grid { grid-template-columns: 1fr; gap: 12px; }
+  .info-card { padding: 20px; }
+  
+  .footer { padding: 28px 0; }
+  .footer-inner { flex-direction: column; text-align: center; gap: 16px; }
+  .footer-links { justify-content: center; flex-wrap: wrap; gap: 16px; }
+  .footer-emergency { text-align: center; }
+}
+
+/* ===== RESPONSIVE — 576px (Large phones) ===== */
+@media (max-width: 576px) {
+  .container { padding: 0 16px; }
+  
+  .top-bar { font-size: 9px; letter-spacing: 2px; padding: 5px 0; }
+  
+  .header { padding: 12px 0; }
+  .logo-group { gap: 10px; }
+  .logo-emblem { width: 38px; height: 38px; font-size: 16px; box-shadow: 0 0 0 2px var(--bg-secondary), 0 0 0 3px var(--accent-red); }
+  .logo-text h1 { font-size: 17px; }
+  
+  .hero { padding: 36px 0 28px; }
+  .hero h2 { font-size: 26px; letter-spacing: 1px; }
+  .hero p { font-size: 14px; line-height: 1.6; margin-bottom: 24px; }
+  .search-box input { padding: 12px 16px 12px 42px; font-size: 14px; border-radius: 6px; }
+  .search-icon { left: 14px; font-size: 16px; }
+  .search-filters { gap: 6px; }
+  .filter-tag { padding: 4px 10px; font-size: 11px; }
+  
+  .stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat-number { font-size: 24px; }
+  .stat-label { font-size: 10px; letter-spacing: 0.5px; }
+  .stat-item { padding: 14px 10px; }
+  
+  .section-header { margin-bottom: 20px; }
+  .section-title { font-size: 18px; gap: 8px; }
+  .section-title .line { width: 28px; height: 2px; }
+  .view-all { font-size: 11px; }
+  
+  .cards-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .card-photo { aspect-ratio: 1/1; }
+  .card-info { padding: 12px; }
+  .card-name { font-size: 13px; margin-bottom: 6px; }
+  .card-meta { gap: 2px; margin-bottom: 8px; }
+  .card-meta-row { font-size: 11px; }
+  .card-meta-label { min-width: 55px; font-size: 9px; }
+  .card-crime { font-size: 11px; padding: 6px 8px; }
+  .card-footer { padding: 8px 12px; }
+  .card-date { font-size: 10px; }
+  .card-btn { font-size: 9px; padding: 3px 8px; }
+  .card-id { font-size: 7px; padding: 2px 6px; top: 8px; left: 8px; }
+  .card-status { font-size: 7px; padding: 2px 6px; top: 8px; right: 8px; }
+  .photo-label { font-size: 9px; bottom: 8px; }
+  
+  .tip-box { padding: 20px; gap: 24px; }
+  .tip-info h3 { font-size: 22px; }
+  .tip-info p { font-size: 13px; margin-bottom: 16px; }
+  .guarantee-box { padding: 10px 14px; gap: 10px; }
+  .guarantee-icon { width: 32px; height: 32px; font-size: 16px; }
+  .guarantee-text { font-size: 12px; }
+  .guarantee-text strong { font-size: 12px; }
+  .form-row { grid-template-columns: 1fr; }
+  .form-group label { font-size: 9px; }
+  .form-group input, .form-group textarea, .form-group select { padding: 10px 14px; font-size: 13px; }
+  .submit-btn { padding: 12px 20px; font-size: 13px; }
+  
+  .info-card { padding: 18px; }
+  .info-icon { width: 40px; height: 40px; font-size: 18px; margin-bottom: 12px; }
+  .info-card h4 { font-size: 14px; }
+  .info-card p { font-size: 13px; }
+  
+  .footer-logo { font-size: 14px; }
+  .footer-copy { font-size: 11px; }
+  .footer-links { gap: 12px; }
+  .footer-links a { font-size: 12px; }
+  .footer-phone { font-size: 20px; }
+}
+
+/* ===== RESPONSIVE — 420px (Small phones) ===== */
+@media (max-width: 420px) {
+  .container { padding: 0 12px; }
+  
+  .top-bar { font-size: 8px; letter-spacing: 1.5px; }
+  
+  .logo-emblem { width: 34px; height: 34px; font-size: 14px; }
+  .logo-text h1 { font-size: 15px; }
+  .logo-text span { font-size: 8px; letter-spacing: 1px; }
+  
+  .hero { padding: 28px 0 20px; }
+  .hero-badge { font-size: 9px; padding: 4px 10px; margin-bottom: 16px; }
+  .hero h2 { font-size: 22px; }
+  .hero p { font-size: 13px; margin-bottom: 20px; }
+  .search-box input { padding: 11px 14px 11px 38px; font-size: 13px; }
+  .search-icon { left: 12px; font-size: 14px; }
+  .search-filters { gap: 6px; flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; padding-bottom: 4px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .search-filters::-webkit-scrollbar { display: none; }
+  .filter-tag { padding: 3px 8px; font-size: 10px; white-space: nowrap; flex-shrink: 0; }
+  
+  .stats-grid { gap: 8px; }
+  .stat-number { font-size: 20px; }
+  .stat-label { font-size: 9px; }
+  .stat-item { padding: 12px 8px; border-radius: 6px; }
+  
+  .section-title { font-size: 16px; }
+  
+  .cards-grid { grid-template-columns: 1fr; gap: 12px; }
+  .person-card { display: grid; grid-template-columns: 120px 1fr; grid-template-rows: auto auto; }
+  .card-photo { aspect-ratio: auto; height: 100%; grid-row: 1 / 3; border-radius: 8px 0 0 0; }
+  .card-info { padding: 12px 12px 8px; }
+  .card-name { font-size: 14px; }
+  .card-meta-row { font-size: 11px; }
+  .card-meta-label { min-width: 55px; }
+  .card-crime { font-size: 11px; margin: 0 12px 0 0; border-radius: 0 0 4px 0; }
+  .card-footer { grid-column: 1 / -1; padding: 8px 12px; }
+  .card-id { top: 6px; left: 6px; font-size: 7px; }
+  .card-status { top: auto; bottom: 6px; right: auto; left: 6px; font-size: 7px; }
+  .photo-label { display: none; }
+  
+  .tip-box { padding: 16px; gap: 20px; }
+  .tip-info h3 { font-size: 20px; }
+  .tip-info p { font-size: 12px; }
+  .guarantee-box { flex-direction: column; text-align: center; padding: 12px; }
+  
+  .info-card { padding: 16px; }
+  
+  .mobile-nav a { font-size: 18px; padding: 12px 24px; }
+  
+  .footer { padding: 24px 0; }
+  .footer-links { flex-direction: column; gap: 8px; }
+}
+
+/* ===== RESPONSIVE — 360px (Extra small phones) ===== */
+@media (max-width: 360px) {
+  .logo-group { gap: 8px; }
+  .logo-emblem { width: 30px; height: 30px; font-size: 12px; }
+  .logo-text h1 { font-size: 13px; }
+  .logo-text span { display: none; }
+  
+  .hero h2 { font-size: 19px; }
+  .hero p { font-size: 12px; }
+  
+  .stat-number { font-size: 18px; }
+  
+  .person-card { grid-template-columns: 100px 1fr; }
+  .card-name { font-size: 13px; }
+  .card-crime { font-size: 10px; }
+  
+  .tip-info h3 { font-size: 18px; }
+}
+
+/* ===== LARGE SCREENS (1440px+) ===== */
+@media (min-width: 1440px) {
+  .container { max-width: 1400px; }
+  .hero h2 { font-size: 56px; }
+  .cards-grid { grid-template-columns: repeat(4, 1fr); }
+  .stat-number { font-size: 42px; }
+}
+
+/* ===== ULTRA-WIDE (1920px+) ===== */
+@media (min-width: 1920px) {
+  .container { max-width: 1600px; }
+  .hero h2 { font-size: 64px; }
+  .hero p { font-size: 20px; }
+  .cards-grid { grid-template-columns: repeat(4, 1fr); gap: 24px; }
+}
+
+/* ===== TOUCH DEVICE ADJUSTMENTS ===== */
+@media (hover: none) {
+  .person-card:hover { transform: none; box-shadow: none; }
+  .card-btn { padding: 8px 16px; font-size: 12px; min-height: 44px; display: flex; align-items: center; }
+  .submit-btn { padding: 16px 24px; min-height: 48px; }
+  .filter-tag { padding: 8px 14px; min-height: 36px; display: inline-flex; align-items: center; }
+  .nav-links a { min-height: 44px; display: flex; align-items: center; }
+  .hotline-btn { min-height: 44px; }
+}
+
+/* ===== SAFE AREA (Notched phones) ===== */
+@supports (padding: env(safe-area-inset-bottom)) {
+  .footer { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+  .header { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+  .mobile-nav { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+}
+
+/* ===== LANDSCAPE PHONE ===== */
+@media (max-height: 500px) and (orientation: landscape) {
+  .hero { padding: 24px 0 16px; }
+  .hero h2 { font-size: 24px; }
+  .hero p { margin-bottom: 16px; font-size: 13px; }
+  .hero-badge { margin-bottom: 12px; }
+  .stats-grid { grid-template-columns: repeat(4, 1fr); }
+  .stat-number { font-size: 22px; }
+  .stat-item { padding: 12px; }
+  .cards-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+}
+</style>
+</head>
+<body>
+
+<!-- Top Bar -->
+<div class="top-bar">
+  Федеральная база данных розыска
+</div>
+
+<!-- Header -->
+<header class="header">
+  <div class="container header-inner">
+    <div class="logo-group">
+      <div class="logo-emblem">ФР</div>
+      <div class="logo-text">
+        <h1>Федеральный Розыск</h1>
+        <span>Официальная база данных</span>
+      </div>
+    </div>
+    <nav>
+      <ul class="nav-links">
+        <li><a href="#" class="active">Разыскиваемые</a></li>
+        <li><a href="#tip">Сообщить</a></li>
+        <li><a href="#info">Информация</a></li>
+        <li><a href="#">Контакты</a></li>
+      </ul>
+    </nav>
+    <a href="tel:102" class="hotline-btn">
+      ☎ Горячая линия
+    </a>
+    <button class="mobile-menu-btn" onclick="toggleMobileNav()" aria-label="Меню">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<!-- Mobile Nav Overlay -->
+<div class="mobile-nav" id="mobileNav">
+  <button class="mobile-nav-close" onclick="toggleMobileNav()">✕</button>
+  <a href="#" class="active" onclick="toggleMobileNav()">Разыскиваемые</a>
+  <a href="#tip" onclick="toggleMobileNav()">Сообщить</a>
+  <a href="#info" onclick="toggleMobileNav()">Информация</a>
+  <a href="#" onclick="toggleMobileNav()">Контакты</a>
+  <a href="tel:102" style="color:var(--accent-red-light); margin-top:16px;">☎ 102 — Горячая линия</a>
+</div>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="container hero-content">
+    <div class="hero-badge">
+      <span class="dot"></span>
+      Обновлено в реальном времени
+    </div>
+    <h2>База данных<br><span class="highlight">разыскиваемых лиц</span></h2>
+    <p>Содействие граждан — ключевой фактор в розыске преступников. Любая информация может стать решающей.</p>
+    
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" placeholder="Поиск по ФИО, региону, статье УК или номеру дела..." id="searchInput">
+    </div>
+    <div class="search-filters">
+      <span class="filter-tag active" data-filter="all">Все</span>
+      <span class="filter-tag" data-filter="danger">Особо опасные</span>
+      <span class="filter-tag" data-filter="wanted">Федеральный розыск</span>
+      <span class="filter-tag" data-filter="missing">Без вести пропавшие</span>
+      <span class="filter-tag" data-filter="intl">Межгосударственный</span>
+    </div>
+  </div>
+</section>
+
+<!-- Stats -->
+<section class="stats-bar">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-item">
+        <div class="stat-number" id="statActive">12 847</div>
+        <div class="stat-label">В активном розыске</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">3 291</div>
+        <div class="stat-label">Особо опасных</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">8 564</div>
+        <div class="stat-label">Без вести пропавших</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">1 738</div>
+        <div class="stat-label">Найдены за 2025 год</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Wanted Cards -->
+<section class="wanted-section" id="wanted">
+  <div class="container">
+    <div class="section-header">
+      <h3 class="section-title">
+        <span class="line"></span>
+        Разыскиваемые лица
+      </h3>
+      <a href="#" class="view-all">Смотреть все →</a>
+    </div>
+    
+    <div class="cards-grid" id="cardsGrid">
+
+      <!-- Card 1 -->
+      <div class="person-card" data-category="danger">
+        <span class="card-id">№ ФР-2025-09841</span>
+        <span class="card-status danger">Особо опасен</span>
+        <div class="card-photo">
+          <div class="silhouette"></div>
+          <span class="photo-label">Фото в карточке</span>
+        </div>
+        <div class="card-info">
+          <div class="card-name">Волков Сергей Дмитриевич</div>
+          <div class="card-meta">
+            <div class="card-meta-row">
+              <span class="card-meta-label">Год рожд.</span>
+              <span class="card-meta-value">1985</span>
+            </div>
+            <div class="card-meta-row">
+              <span class="card-meta-label">Регион</span>
+              <span class="card-meta-value">Краснодарский край</span>
+            </div>
+          </div>
+          <div class="card-crime">ст. 105 ч.2 УК РФ — убийство двух и более лиц</div>
+        </div>
+        <div class="card-footer">
+          <span class="card-date">Объявлен 12.01.2025</span>
+          <button class="card-btn">Подробнее</button>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="person-card" data-category="danger">
+        <span class="card-id">№ ФР-2025-07562</span>
+        <span class="card-status danger">Особо опасен</span>
+        <div class="card-photo">
+          <div class="silhouette"></div>
+          <span class="photo-label">Фото в карточке</span>
+        </div>
+        <div class="card-info">
+          <div class="card-name">Кузнецов Алексей Игоревич</div>
+          <div class="card-meta">
+            <div class="card-meta-row">
+              <span class="card-meta-label">Год рожд.</span>
+              <span class="card-meta-value">1978</span>
+            </div>
+            <div class="card-meta-row">
+              <span class="card-meta-label">Регион</span>
+              <span class="card-meta-value">Свердловская обл.</span>
+            </div>
+          </div>
+          <div class="card-crime">ст. 228.1 ч.5 УК РФ — сбыт наркотических средств в особо крупном размере</div>
+        </div>
+        <div class="card-footer">
+          <span class="card-date">Объявлен 03.11.2024</span>
+          <button class="card-btn">Подробнее</button>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="person-card" data-category="wanted">
+        <span class="card-id">№ ФР-2024-15234</span>
+        <span class="card-status warning">Фед. розыск</span>
+        <div class="card-photo">
+          <div class="silhouette"></div>
+          <span class="photo-label">Фото в карточке</span>
+        </div>
+        <div class="card-info">
+          <div class="card-name">Егоров Михаил Васильевич</div>
+          <div class="card-meta">
+            <div class="card-meta-row">
+              <span class="card-meta-label">Год рожд.</span>
+              <span class="card-meta-value">1991</span>
+            </div>
+            <div class="card-meta-row">
+              <span class="card-meta-label">Регион</span>
+              <span class="card-meta-value">г. Москва</span>
+            </div>
+          </div>
+          <div class="card-crime">ст. 159 ч.4 УК РФ — мошенничество в особо крупном размере</div>
+        </div>
+        <div class="card-footer">
+          <span class="card-date">Объявлен 28.06.2024</span>
+          <button class="card-btn">Подробнее</button>
+        </div>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="person-card" data-category="missing">
+        <span class="card-id">№ ФР-2025-11089</span>
+        <span class="card-status search">Пропал б/в</span>
+        <div class="card-photo">
+          <div class="silhouette"></div>
+          <span class="photo-label">Фото в карточке</span>
+        </div>
+        <div class="card-info">
+          <div class="card-name">Смирнова Елена Андреевна</div>
+          <div class="card-meta">
+            <div class="card-meta-row">
+              <span class="card-meta-label">Год рожд.</span>
+              <span class="card-meta-value">2001</span>
+            </div>
+            <div class="card-meta-row">
+              <span class="card-meta-label">Регион</span>
+              <span class="card-meta-value">Новосибирская обл.</span>
+            </div>
+          </div>
+          <div class="card-crime">Пропала без вести 15.01.2025, последнее место — г. Новосибирск, ул. Ленина</div>
+        </div>
+        <div class="card-footer">
+          <span class="card-date">Объявлена 17.01.2025</span>
+          <button class="card-btn">Подробнее</button>
+        </div>
+      </div>
+
+      <!-- Card 5 -->
+      <div class="person-card" data-category="wanted">
+        <span class="card-id">№ ФР-2024-18776</span>
+        <span class="card-status warning">Фед. розыск</span>
+        <div class="card-photo">
+          <div class="silhouette"></div>
+          <span class="photo-label">Фото в карточке</span>
+        </div>
+        <div class="card-info">
+          <div class="card-name">Петросян Артур Гагикович</div>
+          <div class="card-meta">
+            <div class="card-meta-row">
+              <span class="card-meta-label">Год рожд.</span>
+              <span class="card-meta-value">1982</span>
+            </div>
+            <div class="card-meta-row">
+              <span class="card-meta-label">Регион</span>
+              <span class="card-meta-value">Ростовская обл.</span>
+            </div>
+          </div>
+          <div class="card-crime">ст. 162 ч.4 УК РФ — разбой, совершённый организованной группой</div>
+        </div>
+        <div class="card-footer">
+          <span class="card-date">Объявлен 15.09.2024</span>
+          <button class="card-btn">Подробнее</button>
+        </div>
+      </div>
+
+      <!-- Card 6 -->
+      <div class="person-card" data-category="intl">
+        <span class="card-id">№ МР-2024-00341</span>
+        <span class="card-status warning">Межгос. розыск</span>
+        <div class="card-photo">
+          <div class="silhouette"></div>
+          <span class="photo-label">Фото в карточке</span>
+        </div>
+        <div class="card-info">
+          <div class="card-name">Ибрагимов Рустам Маратович</div>
+          <div class="card-meta">
+            <div class="card-meta-row">
+              <span class="card-meta-label">Год рожд.</span>
+              <span class="card-meta-value">1976</span>
+            </div>
+            <div class="card-meta-row">
+              <span class="card-meta-label">Регион</span>
+              <span class="card-meta-value">Межгосударственный</span>
+            </div>
+          </div>
+          <div class="card-crime">ст. 210 ч.1 УК РФ — организация преступного сообщества</div>
+        </div>
+        <div class="card-footer">
+          <span class="card-date">Объявлен 20.04.2024</span>
+          <button class="card-btn">Подробнее</button>
+        </div>
+      </div>
+
+      <!-- Card 7 -->
+      <div class="person-card" data-category="missing">
+        <span class="card-id">№ ФР-2025-12455</span>
+        <span class="card-status search">Пропал б/в</span>
+        <div class="card-photo">
+          <div class="silhouette"></div>
+          <span class="photo-label">Фото в карточке</span>
+        </div>
+        <div class="card-info">
+          <div class="card-name">Козлов Дмитрий Николаевич</div>
+          <div class="card-meta">
+            <div class="card-meta-row">
+              <span class="card-meta-label">Год рожд.</span>
+              <span class="card-meta-value">1968</span>
+            </div>
+            <div class="card-meta-row">
+              <span class="card-meta-label">Регион</span>
+              <span class="card-meta-value">Самарская обл.</span>
+            </div>
+          </div>
+          <div class="card-crime">Пропал без вести 02.02.2025, предположительно выехал в Казань</div>
+        </div>
+        <div class="card-footer">
+          <span class="card-date">Объявлен 05.02.2025</span>
+          <button class="card-btn">Подробнее</button>
+        </div>
+      </div>
+
+      <!-- Card 8 -->
+      <div class="person-card" data-category="danger">
+        <span class="card-id">№ ФР-2024-21003</span>
+        <span class="card-status danger">Особо опасен</span>
+        <div class="card-photo">
+          <div class="silhouette"></div>
+          <span class="photo-label">Фото в карточке</span>
+        </div>
+        <div class="card-info">
+          <div class="card-name">Черненко Виталий Олегович</div>
+          <div class="card-meta">
+            <div class="card-meta-row">
+              <span class="card-meta-label">Год рожд.</span>
+              <span class="card-meta-value">1989</span>
+            </div>
+            <div class="card-meta-row">
+              <span class="card-meta-label">Регион</span>
+              <span class="card-meta-value">Приморский край</span>
+            </div>
+          </div>
+          <div class="card-crime">ст. 209 ч.1 УК РФ — создание вооружённой банды</div>
+        </div>
+        <div class="card-footer">
+          <span class="card-date">Объявлен 11.12.2024</span>
+          <button class="card-btn">Подробнее</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- Tip Section -->
+<section class="tip-section" id="tip">
+  <div class="container">
+    <div class="tip-box">
+      <div class="tip-info">
+        <h3>Располагаете<br>информацией?</h3>
+        <p>Если вы располагаете сведениями о местонахождении разыскиваемых лиц — сообщите нам. Каждое обращение проверяется и может стать ключом к задержанию.</p>
+        <div class="guarantee-box">
+          <div class="guarantee-icon">🛡</div>
+          <div class="guarantee-text">
+            <strong>Анонимность гарантирована</strong>
+            Ваши персональные данные защищены законом и не передаются третьим лицам
+          </div>
+        </div>
+      </div>
+      <form class="tip-form" onsubmit="handleSubmit(event)">
+        <div class="form-group">
+          <label>О ком вы хотите сообщить</label>
+          <select>
+            <option value="">Выберите из списка или укажите ФИО</option>
+            <option>Волков Сергей Дмитриевич</option>
+            <option>Кузнецов Алексей Игоревич</option>
+            <option>Егоров Михаил Васильевич</option>
+            <option>Другое лицо</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Город / Регион</label>
+            <input type="text" placeholder="Где видели">
+          </div>
+          <div class="form-group">
+            <label>Дата наблюдения</label>
+            <input type="date">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Описание ситуации</label>
+          <textarea placeholder="Опишите обстоятельства, место, время, особые приметы..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Контактные данные (необязательно)</label>
+          <input type="text" placeholder="Телефон или email для обратной связи">
+        </div>
+        <button type="submit" class="submit-btn">Отправить сообщение</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- Info Section -->
+<section class="info-section" id="info">
+  <div class="container">
+    <div class="section-header">
+      <h3 class="section-title">
+        <span class="line"></span>
+        Важная информация
+      </h3>
+    </div>
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="info-icon">📋</div>
+        <h4>Как происходит розыск</h4>
+        <p>После возбуждения уголовного дела и объявления лица в розыск, информация вносится в единую базу данных и доступна всем подразделениям.</p>
+      </div>
+      <div class="info-card">
+        <div class="info-icon">📞</div>
+        <h4>Круглосуточная линия</h4>
+        <p>Телефон доверия работает 24/7. Звонок бесплатный с любого оператора по номеру 102 или через форму на сайте.</p>
+      </div>
+      <div class="info-card">
+        <div class="info-icon">⚖️</div>
+        <h4>Правовая база</h4>
+        <p>Деятельность ведётся в соответствии с УПК РФ, ФЗ «Об оперативно-розыскной деятельности» и ведомственными нормативными актами.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="container footer-inner">
+    <div class="footer-left">
+      <div class="footer-logo">Федеральный Розыск</div>
+      <div class="footer-copy">© 2025 Все права защищены. Данные предоставлены в демонстрационных целях.</div>
+    </div>
+    <div class="footer-links">
+      <a href="#">Политика конфиденциальности</a>
+      <a href="#">Правовая информация</a>
+      <a href="#">Карта сайта</a>
+    </div>
+    <div class="footer-emergency">
+      <div class="footer-phone-label">Экстренная связь</div>
+      <div class="footer-phone">102</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Mobile nav
+function toggleMobileNav() {
+  const nav = document.getElementById('mobileNav');
+  const btn = document.querySelector('.mobile-menu-btn');
+  nav.classList.toggle('open');
+  btn.classList.toggle('active');
+  document.body.classList.toggle('nav-open');
+}
+
+// Close mobile nav on resize to desktop
+window.addEventListener('resize', () => {
+  if (window.innerWidth > 768) {
+    const nav = document.getElementById('mobileNav');
+    const btn = document.querySelector('.mobile-menu-btn');
+    if (nav.classList.contains('open')) {
+      nav.classList.remove('open');
+      btn.classList.remove('active');
+      document.body.classList.remove('nav-open');
+    }
+  }
+});
+
+// Filter functionality
+const filterTags = document.querySelectorAll('.filter-tag');
+const cards = document.querySelectorAll('.person-card');
+
+filterTags.forEach(tag => {
+  tag.addEventListener('click', () => {
+    filterTags.forEach(t => t.classList.remove('active'));
+    tag.classList.add('active');
+    
+    const filter = tag.dataset.filter;
+    cards.forEach(card => {
+      if (filter === 'all' || card.dataset.category === filter) {
+        card.style.display = '';
+        card.style.animation = 'fadeInUp 0.4s ease both';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+  });
+});
+
+// Search functionality
+const searchInput = document.getElementById('searchInput');
+searchInput.addEventListener('input', (e) => {
+  const query = e.target.value.toLowerCase().trim();
+  cards.forEach(card => {
+    const text = card.textContent.toLowerCase();
+    card.style.display = text.includes(query) ? '' : 'none';
+  });
+});
+
+// Form submission
+function handleSubmit(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('.submit-btn');
+  const originalText = btn.textContent;
+  btn.textContent = '✓ Сообщение отправлено';
+  btn.style.background = '#00c853';
+  setTimeout(() => {
+    btn.textContent = originalText;
+    btn.style.background = '';
+    e.target.reset();
+  }, 3000);
+}
+</script>
+
+</body>
+</html>
